@@ -1,6 +1,11 @@
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import './App.css'
+import apps from './data/apps'
+import type { AppItem } from './types'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { isInstalled, installApp } from './utils/storage'
+import toast from 'react-hot-toast'
 
 function Header() {
   const location = useLocation()
@@ -47,6 +52,20 @@ function Footer() {
   )
 }
 
+function AppCard({ app }: { app: AppItem }) {
+  return (
+    <Link to={`/apps/${app.id}`} className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
+      <div style={{ display: 'flex', gap: 12 }}>
+        <img src={app.image} alt={app.title} width={64} height={64} style={{ borderRadius: 12 }} />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontWeight: 700 }}>{app.title}</div>
+          <div style={{ color: 'var(--muted)', fontSize: 13 }}>{app.downloads.toLocaleString()} downloads • {app.ratingAvg.toFixed(1)}★</div>
+        </div>
+      </div>
+    </Link>
+  )
+}
+
 function HomePage() {
   return (
     <div className="container">
@@ -58,15 +77,46 @@ function HomePage() {
           <a className="btn" href="https://play.google.com" target="_blank" rel="noreferrer">Play Store</a>
         </div>
       </section>
+      <section style={{ marginTop: 28 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <h3 style={{ margin: 0 }}>Trending Apps</h3>
+          <Link to="/apps" className="btn">Show All</Link>
+        </div>
+        <div className="grid">
+          {apps.slice(0, 8).map((a) => (
+            <AppCard key={a.id} app={a} />
+          ))}
+        </div>
+      </section>
     </div>
   )
 }
 
 function AppsPage() {
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
+  const filtered = apps.filter((a) => a.title.toLowerCase().includes(query.toLowerCase()))
   return (
     <div className="container">
-      <h2>All Apps</h2>
-      <p>Coming soon...</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div>
+          <h2 style={{ margin: 0 }}>All Applications</h2>
+          <div style={{ color: 'var(--muted)' }}>{apps.length} apps available</div>
+        </div>
+        <input
+          placeholder="Search apps..."
+          value={query}
+          onChange={(e) => setParams({ q: e.target.value })}
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.1)', background: 'var(--card)', color: 'inherit', minWidth: 240 }}
+        />
+      </div>
+      <div style={{ marginTop: 16 }} className="grid">
+        {filtered.length === 0 ? (
+          <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'var(--muted)' }}>No App Found</div>
+        ) : (
+          filtered.map((a) => <AppCard key={a.id} app={a} />)
+        )}
+      </div>
     </div>
   )
 }
