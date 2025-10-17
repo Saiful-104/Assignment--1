@@ -255,7 +255,7 @@ export default function App() {
       <Header />
       <main className="app-main">
         {navigating && (
-          <div style={{ textAlign: 'center', color: 'var(--muted)', marginBottom: 8 }}>Loading…</div>
+          <div className="spinner" aria-label="Loading" />
         )}
         <Routes>
           <Route path="/" element={<HomePage />} />

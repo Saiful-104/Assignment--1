@@ -45,3 +45,7 @@ nav { display: flex; gap: 12px; margin-left: auto; }
 .footer-grid ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .footer-grid a { color: var(--muted); text-decoration: none; }
 .footer-bottom { text-align: center; color: var(--muted); padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+
+/* loading spinner */
+.spinner { width: 28px; height: 28px; border-radius: 999px; border: 3px solid rgba(255,255,255,0.2); border-top-color: var(--brand); animation: spin 1s linear infinite; margin: 8px auto; }
+@keyframes spin { to { transform: rotate(360deg); } }
