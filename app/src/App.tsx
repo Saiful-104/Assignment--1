@@ -129,7 +129,7 @@ function AppsPage() {
       </div>
       <div style={{ marginTop: 16 }} className="grid">
         {loading ? (
-          <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'var(--muted)' }}>Searching…</div>
+          <div style={{ gridColumn: '1 / -1' }}><div className="spinner" /></div>
         ) : filtered.length === 0 ? (
           <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'var(--muted)' }}>No App Found</div>
         ) : (
