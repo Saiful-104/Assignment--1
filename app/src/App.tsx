@@ -1,10 +1,10 @@
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import './App.css'
 import apps from './data/apps'
 import type { AppItem } from './types'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { isInstalled, installApp } from './utils/storage'
+import { isInstalled, installApp, loadInstalled, uninstallApp } from './utils/storage'
 import toast from 'react-hot-toast'
 
 function Header() {
@@ -127,11 +127,75 @@ function AppsPage() {
   )
 }
 
-function InstallationPage() {
+function AppDetailsPage() {
+  const { id } = useParams()
+  const app = apps.find((a) => String(a.id) === String(id))
+  const installed = app ? isInstalled(app.id) : false
+  if (!app) {
+    return (
+      <div className="container">
+        <div className="card" style={{ textAlign: 'center' }}>App not found</div>
+      </div>
+    )
+  }
+  const handleInstall = () => {
+    if (isInstalled(app.id)) return
+    installApp(app)
+    toast.success('Installed successfully')
+  }
   return (
     <div className="container">
-      <h2>My Installation</h2>
-      <p>Coming soon...</p>
+      <div className="card" style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: 16 }}>
+        <img src={app.image} alt={app.title} width={160} height={160} style={{ borderRadius: 16 }} />
+        <div>
+          <h2 style={{ marginTop: 0 }}>{app.title}</h2>
+          <div style={{ color: 'var(--muted)' }}>{app.companyName}</div>
+          <div style={{ marginTop: 8 }}>{app.downloads.toLocaleString()} downloads • {app.reviews.toLocaleString()} reviews • {app.ratingAvg.toFixed(1)}★</div>
+          <button className="btn primary" disabled={installed} onClick={handleInstall} style={{ marginTop: 12 }}>
+            {installed ? 'Installed' : 'Install'}
+          </button>
+        </div>
+      </div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3>Description</h3>
+        <p style={{ color: 'var(--muted)' }}>{app.description}</p>
+      </div>
+    </div>
+  )
+}
+
+function InstallationPage() {
+  const [sort, setSort] = React.useState<'High-Low' | 'Low-High'>('High-Low')
+  const map = loadInstalled()
+  let list = Object.values(map)
+  list.sort((a, b) => sort === 'High-Low' ? b.downloads - a.downloads : a.downloads - b.downloads)
+  return (
+    <div className="container">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <h2 style={{ margin: 0 }}>Your Installed Apps</h2>
+        <select value={sort} onChange={(e) => setSort(e.target.value as any)} style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.1)', background: 'var(--card)', color: 'inherit' }}>
+          <option>High-Low</option>
+          <option>Low-High</option>
+        </select>
+      </div>
+      <div className="grid" style={{ marginTop: 16 }}>
+        {list.length === 0 ? (
+          <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'var(--muted)' }}>No apps installed</div>
+        ) : (
+          list.map((a) => (
+            <div key={a.id} className="card">
+              <div style={{ display: 'flex', gap: 12 }}>
+                <img src={a.image} width={64} height={64} style={{ borderRadius: 12 }} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 700 }}>{a.title}</div>
+                  <div style={{ color: 'var(--muted)', fontSize: 13 }}>{a.downloads.toLocaleString()} downloads</div>
+                </div>
+                <button className="btn" onClick={() => { uninstallApp(a.id); toast.success('Uninstalled'); location.reload() }}>Uninstall</button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   )
 }
@@ -153,6 +217,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/apps" element={<AppsPage />} />
+          <Route path="/apps/:id" element={<AppDetailsPage />} />
           <Route path="/installation" element={<InstallationPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
