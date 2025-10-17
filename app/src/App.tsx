@@ -1,11 +1,13 @@
+import React from 'react'
 import { NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import './App.css'
 import apps from './data/apps'
 import type { AppItem } from './types'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { isInstalled, installApp, loadInstalled, uninstallApp } from './utils/storage'
 import toast from 'react-hot-toast'
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 
 function Header() {
   const location = useLocation()
@@ -165,6 +167,26 @@ function AppDetailsPage() {
           <button className="btn primary" disabled={installed} onClick={handleInstall} style={{ marginTop: 12 }}>
             {installed ? 'Installed' : 'Install'}
           </button>
+        </div>
+      </div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3>Reviews</h3>
+        <div style={{ width: '100%', height: 220 }}>
+          <ResponsiveContainer>
+            <BarChart data={app.ratings} margin={{ left: 4, right: 4, top: 8 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+              <XAxis dataKey="name" stroke="var(--muted)" />
+              <YAxis stroke="var(--muted)" />
+              <Tooltip contentStyle={{ background: 'var(--card)', border: '1px solid rgba(255,255,255,0.1)', color: 'inherit' }} />
+              <Bar dataKey="count" fill="url(#g)" radius={6} />
+              <defs>
+                <linearGradient id="g" x1="0" x2="1">
+                  <stop offset="0%" stopColor="var(--brand)" />
+                  <stop offset="100%" stopColor="var(--brand-2)" />
+                </linearGradient>
+              </defs>
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </div>
       <div className="card" style={{ marginTop: 16 }}>
