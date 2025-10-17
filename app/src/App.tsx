@@ -77,6 +77,12 @@ function HomePage() {
           <a className="btn" href="https://play.google.com" target="_blank" rel="noreferrer">Play Store</a>
         </div>
       </section>
+      <section className="grid" style={{ marginTop: 24 }}>
+        <div className="card"><div style={{fontSize:24, fontWeight:800}}>28.6M</div><div style={{color:'var(--muted)'}}>Active Users</div></div>
+        <div className="card"><div style={{fontSize:24, fontWeight:800}}>900K+</div><div style={{color:'var(--muted)'}}>Reviews</div></div>
+        <div className="card"><div style={{fontSize:24, fontWeight:800}}>122+</div><div style={{color:'var(--muted)'}}>Countries</div></div>
+        <div className="card"><div style={{fontSize:24, fontWeight:800}}>4.6★</div><div style={{color:'var(--muted)'}}>Avg Rating</div></div>
+      </section>
       <section style={{ marginTop: 28 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
           <h3 style={{ margin: 0 }}>Trending Apps</h3>
