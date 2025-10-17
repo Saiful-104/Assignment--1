@@ -12,7 +12,7 @@ function Header() {
   return (
     <header className="app-header">
       <div className="container header-inner">
-        <a href="/" className="logo" aria-label="App logo - go home">AppFoundry</a>
+        <a href="#/" className="logo" aria-label="App logo - go home">AppFoundry</a>
         <nav aria-label="Main Navigation">
           <NavLink to="/" className={({ isActive }) => isActive || location.pathname === '/' ? 'nav-link active' : 'nav-link'}>Home</NavLink>
           <NavLink to="/apps" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>Apps</NavLink>
@@ -35,9 +35,9 @@ function Footer() {
         <div>
           <h4>Explore</h4>
           <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/apps">Apps</a></li>
-            <li><a href="/installation">Installation</a></li>
+            <li><a href="#/">Home</a></li>
+            <li><a href="#/apps">Apps</a></li>
+            <li><a href="#/installation">Installation</a></li>
           </ul>
         </div>
         <div>
@@ -73,7 +73,7 @@ function HomePage() {
         <h1>We Build Productive Apps</h1>
         <p>Trusted by millions. Explore our curated app store.</p>
         <div className="cta">
-          <a className="btn primary" href="/apps">App Store</a>
+          <a className="btn primary" href="#/apps">App Store</a>
           <a className="btn" href="https://play.google.com" target="_blank" rel="noreferrer">Play Store</a>
         </div>
       </section>
@@ -101,7 +101,16 @@ function HomePage() {
 function AppsPage() {
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
-  const filtered = apps.filter((a) => a.title.toLowerCase().includes(query.toLowerCase()))
+  const [loading, setLoading] = React.useState(false)
+  const [filtered, setFiltered] = React.useState(apps)
+  React.useEffect(() => {
+    setLoading(true)
+    const id = setTimeout(() => {
+      setFiltered(apps.filter((a) => a.title.toLowerCase().includes(query.toLowerCase())))
+      setLoading(false)
+    }, 300)
+    return () => clearTimeout(id)
+  }, [query])
   return (
     <div className="container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -117,7 +126,9 @@ function AppsPage() {
         />
       </div>
       <div style={{ marginTop: 16 }} className="grid">
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'var(--muted)' }}>Searching…</div>
+        ) : filtered.length === 0 ? (
           <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'var(--muted)' }}>No App Found</div>
         ) : (
           filtered.map((a) => <AppCard key={a.id} app={a} />)
@@ -210,10 +221,20 @@ function NotFoundPage() {
 }
 
 export default function App() {
+  const location = useLocation()
+  const [navigating, setNavigating] = React.useState(false)
+  React.useEffect(() => {
+    setNavigating(true)
+    const id = setTimeout(() => setNavigating(false), 250)
+    return () => clearTimeout(id)
+  }, [location])
   return (
     <div className="app-root">
       <Header />
       <main className="app-main">
+        {navigating && (
+          <div style={{ textAlign: 'center', color: 'var(--muted)', marginBottom: 8 }}>Loading…</div>
+        )}
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/apps" element={<AppsPage />} />
